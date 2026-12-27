@@ -117,12 +117,13 @@ void setExpires(ref Output output, int whenFromNowSeconds)
     output.addHeader("Expires", "Tue, 31 Dec 2030 14:00:00 GMT");
 }
 
-// with serverino, can't return a large request without a file...
-void serveFileAndCache(ref Output output, const(char)[] cachePath, const(void)[] data)
+__gshared string[string] g_pages; // rendered HTML, one cache per worker process
+
+// html is only rendered the first time
+void servePage(ref Output output, string key, lazy string html)
 {
-    // I don't think this is needed to cache since
-    // the CDN is used for that.
-    string filePath = ("cache/" ~ cachePath).idup;
-    std.file.write(filePath, data);
-    output.serveFile(filePath);
+    if (key !in g_pages)
+        g_pages[key] = html;
+    output.setExpires(CACHE_MAXAGE);
+    output ~= g_pages[key];
 }

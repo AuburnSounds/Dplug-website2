@@ -1,4 +1,5 @@
 import std.stdio;
+import std.algorithm: canFind;
 import std.array;
 import std.conv;
 import std.format;
@@ -34,19 +35,26 @@ void hello(const Request req, Output output)
 
     if (url == "/")
     {
-        showHome(output);
+        output.servePage("home", showHome());
     }
     else switch(urlParts[0]) 
     {
     case "tutorials":
         string seltag = null;
         if (urlParts.length >= 2 && urlParts[1] == "tag")
+        {
+            if (urlParts.length < 3 || !KNOWN_TAGS.canFind(urlParts[2]))
+            {
+                showError404(output);
+                break;
+            }
             seltag = urlParts[2].idup;
-        showTutorials(output, seltag);
+        }
+        output.servePage("tutorials/" ~ seltag, showTutorials(seltag));
         break;
 
     case "made-with-dplug":
-        showMadeWith(output);
+        output.servePage("made-with-dplug", showMadeWith());
         break;
 
     case "public":
@@ -87,7 +95,7 @@ enum
     THEME_DARK = true
 }
 
-void showHome(ref Output output)
+string showHome()
 {
     Page page;
     makeSitepageEnter(page, PAGE_FEATURES, THEME_DARK);
@@ -174,13 +182,10 @@ void showHome(ref Output output)
         end;
     }
     makeSitepageExit(page);
-
-    output.setExpires(CACHE_MAXAGE);
-    string cacheHTMLPath = "index.html";
-    output.serveFileAndCache(cacheHTMLPath, to!string(page));
+    return page.toString();
 }
 
-void showMadeWith(ref Output output)
+string showMadeWith()
 {
     Page page;
     makeSitepageEnter(page, PAGE_MADEWITH, THEME_DARK);
@@ -233,9 +238,7 @@ void showMadeWith(ref Output output)
     page.end;
 
     makeSitepageExit(page);
-    output.setExpires(CACHE_MAXAGE);
-    string cacheHTMLPath = "made-with-dplug.html";
-    output.serveFileAndCache(cacheHTMLPath, to!string(page));
+    return page.toString();
 }
 
 void showTag(ref Page page, string tag)
@@ -246,7 +249,7 @@ void showTag(ref Page page, string tag)
     page.end;
 }
 
-void showTutorials(ref Output output, string seltag)
+string showTutorials(string seltag)
 {
     Page page;
     makeSitepageEnter(page, PAGE_TUTORIALS, THEME_LIGHT);
@@ -336,9 +339,7 @@ void showTutorials(ref Output output, string seltag)
     page.end;
 
     makeSitepageExit(page);
-    output.setExpires(CACHE_MAXAGE);
-    string cacheHTMLPath = "made-with-dplug.html";
-    output.serveFileAndCache(cacheHTMLPath, to!string(page));
+    return page.toString();
 }
 
 
@@ -347,8 +348,9 @@ void showTutorials(ref Output output, string seltag)
 {
     ServerinoConfig sc = ServerinoConfig.create(); // Config with default params
     sc.addListener("127.0.0.1", 8089);
-    sc.setWorkers(2);
-    sc.setMaxRequestSize(100_000_000); // 100 MB
+    sc.setMinWorkers(0);
+    sc.setMaxWorkers(2);
+    sc.setMaxRequestSize(1_000_000); // 100 MB
     sc.setMaxRequestTime(60.seconds);
     return sc;
 }
