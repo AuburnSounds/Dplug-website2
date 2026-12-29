@@ -1,6 +1,7 @@
 upstream your_upstream {
-    server localhost:8089;
+    server 127.0.0.1:8089;
     keepalive 64;
+    keepalive_timeout 2s; # serverino closes idle connections after 3s
 }
 
 server {
@@ -18,6 +19,14 @@ server {
 		#proxy_set_header Connection "upgrade";
 		proxy_set_header X-Real-IP $remote_addr;
 		proxy_set_header Connection "";
+		proxy_force_ranges on; # serverino has no Range support
 	}
+
+	# serverino doesn't compress
+	gzip on;
+	gzip_min_length 1000;
+	gzip_proxied any;
+	gzip_vary on;
+	gzip_types text/css; # text/html is always included
 }
 

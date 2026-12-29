@@ -1,9 +1,9 @@
 [Unit]
 Description=Server for the dplug.org website
+After=network.target
 
 [Install]
 WantedBy=multi-user.target
-After=network.target
 
 [Service]
 Type=simple
@@ -11,8 +11,7 @@ WorkingDirectory=/home/debian/dplug.org
 ExecStart=/home/debian/dplug.org/dplug-website2
 Restart=always
 RestartSec=5
-StandardOutput=syslog
-StandardError=syslog
 SyslogIdentifier=%n
 User=debian
 Group=debian
+NoNewPrivileges=yes
