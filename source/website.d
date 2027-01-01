@@ -66,6 +66,11 @@ void hello(const Request req, Output output)
             }
             const(char)[] rest = join(urlParts[0..$], "/");
             rest = rest.replace("%20", " ");
+            if (rest.canFind("..")) // no path traversal
+            {
+                showError404(output);
+                break;
+            }
             output.setExpires(CACHE_MAXAGE);
             output.serveFile(rest.idup);
             break;

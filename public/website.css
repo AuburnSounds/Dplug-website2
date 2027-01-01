@@ -1,3 +1,32 @@
+/* Latin subsets from Google Fonts */
+@font-face {
+    font-family: 'Inconsolata';
+    font-weight: 400;
+    font-display: swap;
+    src: url('/public/inconsolata.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Squada One';
+    font-weight: 400;
+    font-display: swap;
+    src: url('/public/squada-one.woff2') format('woff2');
+}
+
+/* Lineicons 5.0 free. Other icon codes: https://cdn.lineicons.com/5.0/lineicons.css */
+@font-face {
+    font-family: 'Lineicons';
+    src: url('/public/lineicons.woff2') format('woff2');
+}
+.lni {
+    display: inline-block;
+    font: normal normal normal 1em/1 'Lineicons';
+    flex-shrink: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+.lni-discord::before { content: "\eab2"; }
+.lni-github::before  { content: "\eaf9"; }
+
 .dplug-logo {
     display: inline-flex;
     height: 6em;
