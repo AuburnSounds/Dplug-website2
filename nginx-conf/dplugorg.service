@@ -12,6 +12,5 @@ ExecStart=/home/debian/dplug.org/dplug-website2
 Restart=always
 RestartSec=5
 SyslogIdentifier=%n
-User=debian
-Group=debian
-NoNewPrivileges=yes
+# Throwaway user without sudo, disk is read-only except a private /tmp
+DynamicUser=yes
